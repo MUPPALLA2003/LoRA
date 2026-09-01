@@ -29,7 +29,7 @@ class LoRAEmbedding(nn.Embedding,LoRABaseLayer):
         state_dict = {"weight" : merged_weights}
 
         merged_emb = nn.Embedding(
-            self.num_embeddings,
+            self.vocab_size,
             self.embedding_dim,
             padding_idx=self.padding_idx,
             max_norm=self.max_norm,
