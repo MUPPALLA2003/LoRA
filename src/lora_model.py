@@ -1,0 +1,127 @@
+import torch
+import torch.nn as nn
+from typing import List,Literal
+from .lora_linear import LoRALinearLayer
+from .lora_conv2d import LoRAConv2D
+from .lora_embedding import LoRAEmbedding
+
+class LoRAModel(nn.Module):
+
+    def __init__(self,model:nn.Module,rank:int,lora_alpha:int,lora_p:float,use_rslora:bool,target_modules:List[str] | str,exclude_modules:List[str] | str,bias:Literal["none","all","lora_only"]) -> None:
+
+        super().__init__()
+
+        self.model = model
+        self.rank = rank
+        self.lora_alpha = lora_alpha
+        self.lora_p = lora_p
+        self.use_rslora = use_rslora
+        self.target_modules = target_modules
+        self.exclude_modules = exclude_modules
+        self.bias = bias
+
+    def _num_trainable_params(self) -> torch.Tensor:
+
+        total_trainable_params = 0
+
+        for param in self.model.parameters():
+
+            if param.requires_grad:
+
+                total_params += param.numel()
+
+        return total_trainable_params
+
+    def _exclude_module_name_check(self,name) -> List:
+
+        return any([ex in name for ex in self.config.exclude_modules]) 
+
+    def _target_module_name_check(self,name) -> List:
+    
+        return any([tgt in name for tgt in self.config.exclude_modules]) 
+
+    def _disable_all_grads(self) -> None:
+
+        for name,param in self.named_parameters():
+
+            if not self._exclude_module_name_check(name):
+
+                param.requires_grad = False
+
+    def _bias_setting(self) -> None:
+
+        for name,param in self.model.named_parameters():
+
+            if not self._exclude_module_name_check(name):
+
+                if ".bias" in name:
+
+                    if self.bias == "all":
+
+                        param.requires_grad = True
+
+                    elif (self.bias == "lora_only") and self._target_module_name_check(name):
+
+                        param.requires_grad = True
+
+    def _apply_lora(self,module:nn.Module) -> None:
+
+        for name,child in module.named_children():
+
+            if self._target_module_name_check(name):
+
+                if isinstance(child,nn.Linear):
+
+                    new_layer = LoRALinearLayer(in_features=child.in_features,
+                                                out_features=child.out_features,
+                                                bias = True if child.bias is not None else False,
+                                                rank = self.rank,
+                                                lora_alpha=self.lora_alpha,
+                                                lora_p=self.lora_p,
+                                                use_rslora=self.use_rslora)
+
+                    new_layer._load_pretrained_weights(child.state_dict())
+                    setattr(module,name,new_layer)
+
+                elif isinstance(child,nn.Conv2d):
+
+                    new_layer = LoRAConv2D(in_channels=child.in_channels, 
+                                           out_channels=child.out_channels, 
+                                           kernel_size=child.kernel_size, 
+                                           stride=child.stride, 
+                                           padding=child.padding, 
+                                           bias=True if child.bias is not None else False,
+                                           rank=self.rank, 
+                                           lora_alpha=self.lora_alpha, 
+                                           lora_dropout=self.lora_p, 
+                                           use_rslora=self.use_rslora)
+                    
+                    new_layer._load_pretrained_weights(child.state_dict())
+                    setattr(module,name,new_layer)
+
+                elif isinstance(child,nn.Embedding):
+
+                    new_layer = LoRAEmbedding(num_embeddings=child.num_embeddings, 
+                                              embedding_dim=child.embedding_dim, 
+                                              rank=self.rank, 
+                                              lora_alpha=self.lora_alpha, 
+                                              lora_dropout=self.lora_dropout, 
+                                              use_rslora=self.use_rslora)
+                    
+                    new_layer._load_pretrained_weights(child.state_dict())
+                    setattr(module,name,new_layer)
+
+            if (len(list(child.children())) > 0) and not self._exclude_module_name_check(name):
+
+                self._apply_lora(child)        
+
+
+                                   
+
+                                      
+
+
+                    
+
+
+        

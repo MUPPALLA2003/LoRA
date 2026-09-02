@@ -81,7 +81,7 @@ class LoRAConv2D(nn.Conv2d,LoRABaseLayer):
                                 groups=self.groups)
 
         lora_A_output = lora_A_output.permute(0,2,3,1)
-        lora_output = (lora_A_output @ self.lora_B) * self.scaling
+        lora_output = (self.lora_drop(lora_A_output) @ self.lora_B) * self.scaling
         lora_output = lora_output.permute(0,3,1,2)
         output = original_out + lora_output
 
