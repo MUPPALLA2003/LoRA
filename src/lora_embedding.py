@@ -6,15 +6,15 @@ from .base_layer import LoRABaseLayer
 
 class LoRAEmbedding(nn.Embedding,LoRABaseLayer):
 
-    def __init__(self,vocab_size:int,embedding_dim:int,rank:int,lora_alpha:int,lora_p: float,use_rslora: bool,**kwargs) -> None:
+    def __init__(self,num_embeddings:int,embedding_dim:int,rank:int,lora_alpha:int,lora_p: float,use_rslora: bool,**kwargs) -> None:
 
-        nn.Embedding.__init__(self,vocab_size,embedding_dim,**kwargs)
+        nn.Embedding.__init__(self,num_embeddings,embedding_dim,**kwargs)
         LoRABaseLayer.__init__(self,rank,lora_alpha,lora_p,use_rslora)
 
         assert rank > 0, "Rank must be greater than zero"
 
         self.weight.requires_grad = False
-        self.lora_A = nn.Parameter(torch.zeros(vocab_size,rank,device=self.weight.device,dtype=self.weight.dtype))
+        self.lora_A = nn.Parameter(torch.zeros(num_embeddings,rank,device=self.weight.device,dtype=self.weight.dtype))
         self.lora_B = nn.Parameter(torch.zeros(rank,embedding_dim,device=self.weight.device,dtype=self.weight.dtype))
 
         self._initialize_weights(self.lora_A)
@@ -29,7 +29,7 @@ class LoRAEmbedding(nn.Embedding,LoRABaseLayer):
         state_dict = {"weight" : merged_weights}
 
         merged_emb = nn.Embedding(
-            self.vocab_size,
+            self.num_embeddings,
             self.embedding_dim,
             padding_idx=self.padding_idx,
             max_norm=self.max_norm,
