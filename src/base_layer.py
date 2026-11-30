@@ -5,6 +5,9 @@ class LoRABaseLayer:
 
     def __init__(self,rank:int,lora_alpha:int,lora_p:float,use_rslora:bool) -> None:
 
+        assert rank > 0, "Negative rank is not defined"
+        assert 0 <= lora_p <= 1
+
         self.rank = rank
         self.lora_alpha = lora_alpha
         self.lora_drop = nn.Dropout(lora_p)
@@ -18,4 +21,4 @@ class LoRABaseLayer:
 
         if 'bias' in state_dict.keys():
 
-            self.bias.data = state_dict['data'] 
+            self.bias.data = state_dict['bias'] 

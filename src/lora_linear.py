@@ -14,6 +14,11 @@ class LoRALinearLayer(nn.Linear,LoRABaseLayer):
         assert rank > 0, "Rank must be greater than zero"
 
         self.weight.requires_grad = False
+
+        if self.bias is not None:
+
+            self.bias.requires_grad = False
+            
         self.lora_A = nn.Parameter(torch.zeros(in_features,rank))
         self.lora_B = nn.Parameter(torch.zeros(rank,out_features))
 
