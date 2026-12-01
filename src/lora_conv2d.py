@@ -6,7 +6,7 @@ from .base_layer import LoRABaseLayer
 
 class LoRAConv2D(nn.Conv2d,LoRABaseLayer):
 
-    def __init__(self,in_channels:int,out_channels:int,kernel_size:int,stride:int,padding:int,bias:bool,rank:int,lora_alpha:int,lora_dropout:float,use_rslora:bool,**kwargs) -> None:
+    def __init__(self,in_channels:int,out_channels:int,kernel_size:int,stride:int,padding:int,bias:bool,rank:int,lora_alpha:int,lora_p:float,use_rslora:bool,**kwargs) -> None:
 
         nn.Conv2d.__init__(self,
                            in_channels=in_channels, 
@@ -20,7 +20,7 @@ class LoRAConv2D(nn.Conv2d,LoRABaseLayer):
         LoRABaseLayer.__init__(self,
                                rank=rank, 
                                lora_alpha=lora_alpha, 
-                               lora_dropout=lora_dropout, 
+                               lora_p=lora_p, 
                                use_rslora=use_rslora)
 
         assert rank > 0, "Rank must be greater than zero"
