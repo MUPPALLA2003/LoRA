@@ -49,7 +49,7 @@ class LoRAConv2D(nn.Conv2d,LoRABaseLayer):
 
             state_dict["bias"] = self.bias.data
 
-        merged_conv = nn.conv2d(self.in_channels, 
+        merged_conv = nn.Conv2d(self.in_channels, 
                                 self.out_channels,
                                 kernel_size=self.kernel_size, 
                                 stride=self.stride, 
