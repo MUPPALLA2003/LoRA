@@ -8,10 +8,10 @@ def exclude_modules_test():
                   exclude_modules="classifier", bias="none")
 
     print(type(m.target_modules))
-    #assert m.target_modules == ["q_proj"]    # fails here if self still holds the string
-    #assert m.exclude_modules == ["classifier"]
-    #assert m._target_module_name_check("q_proj") is True
-    #assert m._target_module_name_check("k_proj") is False
+    assert m.target_modules == ["q_proj"]   
+    assert m.exclude_modules == ["classifier"]
+    assert m._target_module_name_check("q_proj") is True
+    assert m._target_module_name_check("k_proj") is False
 
 if __name__ == "__main__":
 

@@ -94,7 +94,7 @@ class LoRAModel(nn.Module):
 
         for name,child in module.named_children():
 
-            if self._target_module_name_check(name):
+            if self._target_module_name_check(name) and not self._exclude_module_name_check(name):
 
                 if isinstance(child,nn.Linear):
 
