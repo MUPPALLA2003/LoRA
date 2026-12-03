@@ -4,6 +4,7 @@ from typing import List,Literal
 from .lora_linear import LoRALinearLayer
 from .lora_conv2d import LoRAConv2D
 from .lora_embedding import LoRAEmbedding
+from safetensors.torch import save_file
 
 class LoRAModel(nn.Module):
 
@@ -140,6 +141,38 @@ class LoRAModel(nn.Module):
             if (len(list(child.children())) > 0) and not self._exclude_module_name_check(name):
 
                 self._apply_lora(child)
+
+    def _merge_weights(self,module):
+
+        for name,child in module.named_children():
+
+            if isinstance(child,(LoRALinearLayer,LoRAEmbedding,LoRAConv2D)):
+
+                merged_layer = child._merge_weights()
+                setattr(module,name,merged_layer)
+
+            else:
+
+                if len(list(child.children())) > 0:
+
+                    self._merge_weights(child)
+
+    def _save_model(self,path:str,merge_weights:bool):
+
+        def _detach_cpu(param):
+
+            return param.detach().cpu()
+
+        if merge_weights:
+
+            self._merge_weights(self.model)
+            state_dict = {name:_detach_cpu(param) for (name,param) in self.named_parameters()}
+
+        else:
+
+            state_dict = {name:_detach_cpu(param) for (name,param) in self.named_parameters() if (param.requires_grad)}
+
+        save_file(state_dict,path)                         
 
     def forward(self,*inputs,**kwargs):
 
