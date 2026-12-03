@@ -20,23 +20,29 @@ class LoRAModel(nn.Module):
         self.exclude_modules = exclude_modules
         self.bias = bias
 
-        if target_modules is None:
+        if self.target_modules is None:
 
-            target_modules = []
+            self.target_modules = []
 
-        elif isinstance(target_modules,str):
+        elif isinstance(self.target_modules,str):
 
-            target_modules = [target_modules]
+            self.target_modules = [target_modules]
 
-        if exclude_modules is None:
+        if self.exclude_modules is None:
 
-            exclude_modules = []
+            self.exclude_modules = []
 
-        elif isinstance(exclude_modules,str):
+        elif isinstance(self.exclude_modules,str):
 
-            exclude_modules= [exclude_modules]        
+            self.exclude_modules= [exclude_modules]
 
-    def _num_trainable_params(self) -> torch.Tensor:
+        self.original_params = self._num_trainable_params()
+        self._disable_all_grads()
+        self._apply_lora(self.model)
+        self._bias_setting()
+        self.lora_params = self._num_trainable_params()
+
+    def _num_trainable_params(self) -> int:
 
         total_trainable_params = 0
 
@@ -58,7 +64,7 @@ class LoRAModel(nn.Module):
 
     def _disable_all_grads(self) -> None:
 
-        for name,param in self.named_parameters():
+        for name,param in self.model.named_parameters():
 
             if not self._exclude_module_name_check(name):
 
@@ -76,7 +82,7 @@ class LoRAModel(nn.Module):
 
                         param.requires_grad = False
 
-                    if self.bias == "all":
+                    elif self.bias == "all":
 
                         param.requires_grad = True
 
@@ -133,7 +139,11 @@ class LoRAModel(nn.Module):
 
             if (len(list(child.children())) > 0) and not self._exclude_module_name_check(name):
 
-                self._apply_lora(child)        
+                self._apply_lora(child)
+
+    def forward(self,*inputs,**kwargs):
+
+        return self.model(*inputs,**kwargs)                  
 
 
                                    
