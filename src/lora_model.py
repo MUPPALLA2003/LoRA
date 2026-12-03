@@ -20,6 +20,22 @@ class LoRAModel(nn.Module):
         self.exclude_modules = exclude_modules
         self.bias = bias
 
+        if target_modules is None:
+
+            target_modules = []
+
+        elif isinstance(target_modules,str):
+
+            target_modules = [target_modules]
+
+        if exclude_modules is None:
+
+            exclude_modules = []
+
+        elif isinstance(exclude_modules,str):
+
+            exclude_modules= [exclude_modules]        
+
     def _num_trainable_params(self) -> torch.Tensor:
 
         total_trainable_params = 0
@@ -28,17 +44,17 @@ class LoRAModel(nn.Module):
 
             if param.requires_grad:
 
-                total_params += param.numel()
+                total_trainable_params += param.numel()
 
         return total_trainable_params
 
-    def _exclude_module_name_check(self,name) -> List:
+    def _exclude_module_name_check(self,name) -> bool:
 
-        return any([ex in name for ex in self.config.exclude_modules]) 
+        return any([ex in name for ex in self.exclude_modules]) 
 
-    def _target_module_name_check(self,name) -> List:
+    def _target_module_name_check(self,name) -> bool:
     
-        return any([tgt in name for tgt in self.config.exclude_modules]) 
+        return any([tgt in name for tgt in self.target_modules]) 
 
     def _disable_all_grads(self) -> None:
 
@@ -55,6 +71,10 @@ class LoRAModel(nn.Module):
             if not self._exclude_module_name_check(name):
 
                 if ".bias" in name:
+
+                    if self.bias == "none":
+
+                        param.requires_grad = False
 
                     if self.bias == "all":
 
