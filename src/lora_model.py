@@ -132,7 +132,7 @@ class LoRAModel(nn.Module):
                                               embedding_dim=child.embedding_dim, 
                                               rank=self.rank, 
                                               lora_alpha=self.lora_alpha, 
-                                              lora_dropout=self.lora_dropout, 
+                                              lora_p=self.lora_p, 
                                               use_rslora=self.use_rslora)
                     
                     new_layer._load_pretrained_weights(child.state_dict())
