@@ -1,0 +1,9 @@
+Trainable: 1,674,962 / 109,483,778
+Training Epoch 0
+{'training_loss': 0.28923180693628237, 'testing_loss': 0.19554397107238428, 'training_acc': 0.8800383877159309, 'testing_acc': 0.924744081893794, 'epoch': 0}
+Training Epoch 1
+{'training_loss': 0.2005406194250323, 'testing_loss': 0.19822157615282104, 'training_acc': 0.9322616762635957, 'testing_acc': 0.9305422264875239, 'epoch': 1}
+Training Epoch 2
+{'training_loss': 0.16948596171210076, 'testing_loss': 0.22619441651184438, 'training_acc': 0.9481365962891874, 'testing_acc': 0.9337811900191939, 'epoch': 2}
+wandb:   testing_acc ▁▅█
+wandb:   testing_acc 0.93378

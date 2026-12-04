@@ -1,0 +1,37 @@
+
+experiment_name: LoRATextClassifier
+wandb_run_name: bert_lora_classifier
+working_directory: work_dir
+seed: 42
+deterministic: true         
+epochs: 3
+batch_size: 32
+learning_rate: 3.0e-5        
+weight_decay: 0.001
+warmup_steps: 100
+max_grad_norm: 1.0
+num_workers: 0
+gradient_checkpointing: true
+mixed_precision: fp16        
+hf_dataset: stanfordnlp/imdb
+hf_model_name: bert-base-uncased
+max_length: 512
+resume: true
+
+
+log_wandb: true
+wandb_mode: online           # online | offline | disabled
+use_torch_profiler: false   
+use_nsight: false           
+nsight_start_step: 10
+nsight_end_step: 20
+
+
+use_lora: true
+target_modules: [query, key, value, dense, word_embeddings]
+exclude_modules: [classifier]
+rank: 8
+lora_alpha: 8
+use_rslora: true
+bias: lora_only              # none | all | lora_only
+lora_p: 0.1
