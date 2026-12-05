@@ -19,7 +19,7 @@ max_length: 512
 resume: true
 
 
-log_wandb: false
+log_wandb: true
 wandb_mode: online           # online | offline | disabled
 use_torch_profiler: false   
 use_nsight: false            
