@@ -23,6 +23,11 @@ dependencies = [
     "tqdm>=4.66",
     "pyyaml>=6.0",
     "wandb>=0.17",
+<<<<<<< HEAD
     "accelerate",
     "torchmetrics"
+=======
+    "torchmetrics",
+    "accelerate"
+>>>>>>> 46aeedb9f9d73514b988b0f7521f1ebe7403d1c3
 ]

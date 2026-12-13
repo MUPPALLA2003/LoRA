@@ -1,28 +1,32 @@
-
 experiment_name: LoRATextClassifier
-wandb_run_name: bert_lora_classifier
-working_directory: work_dir
+wandb_run_name: bert_lora_finetuning
+working_directory: work_dir_
 seed: 42
-deterministic: true         
+deterministic: true
 epochs: 3
-batch_size: 32
-learning_rate: 3.0e-5        
+batch_size: 16
+learning_rate: 3.0e-5
 weight_decay: 0.001
 warmup_steps: 100
 max_grad_norm: 1.0
 num_workers: 0
 gradient_checkpointing: true
-mixed_precision: fp16        
+mixed_precision: fp16
 hf_dataset: stanfordnlp/imdb
 hf_model_name: bert-base-uncased
 max_length: 512
 resume: true
 
+# step-based logging / evaluation
+log_every: 20            # log train loss (mean of last 20 steps)
+eval_every: 200          # validate on a random test subset
+eval_subset_size: 2000
+eval_merged: true        # evaluate the merged model at the end
 
 log_wandb: true
 wandb_mode: online           # online | offline | disabled
-use_torch_profiler: false   
-use_nsight: false            
+use_torch_profiler: false
+use_nsight: false
 nsight_start_step: 10
 nsight_end_step: 20
 
@@ -33,5 +37,5 @@ exclude_modules: [classifier]
 rank: 8
 lora_alpha: 8
 use_rslora: true
-bias: lora_only              # none | all | lora_only
+bias: none              # none | all | lora_only
 lora_p: 0.1
