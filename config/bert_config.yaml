@@ -17,11 +17,11 @@ hf_model_name: bert-base-uncased
 max_length: 512
 resume: true
 
-# step-based logging / evaluation
-log_every: 20            # log train loss (mean of last 20 steps)
-eval_every: 200          # validate on a random test subset
+
+log_every: 20            
+eval_every: 200          
 eval_subset_size: 2000
-eval_merged: true        # evaluate the merged model at the end
+eval_merged: true        
 
 log_wandb: true
 wandb_mode: online           # online | offline | disabled
